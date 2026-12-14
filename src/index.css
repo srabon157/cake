@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lavender-50: #f8f5fc;
+  --color-lavender-100: #efe7fa;
+  --color-lavender-200: #dfd0f4;
+  --color-lavender-300: #c8afea;
+  --color-lavender-400: #ab87db;
+  --color-lavender-500: #8e63c9;
+  --color-lavender-600: #7648b1;
+  --color-plum-700: #5c3178;
+  --color-plum-800: #432158;
+  --color-plum-900: #2f163f;
+  --color-blush-50: #fef6f9;
+  --color-blush-100: #fdeaf1;
+  --color-blush-200: #fad2e1;
+  --color-blush-300: #f4acc7;
+  --color-cream-50: #fdf9f5;
+  --color-cream-100: #f8f1ea;
+  --color-cream-200: #eee2d6;
+
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #fdf9f5;
+    color: #2f163f;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+}
+
+.luxury-glass {
+  background: rgba(253, 249, 245, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.lavender-glow {
+  box-shadow:
+    0 20px 60px -15px rgba(142, 99, 201, 0.22),
+    0 4px 20px -4px rgba(244, 172, 199, 0.25);
+}
+
+.editorial-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(171, 135, 219, 0.18);
+  box-shadow: 0 12px 38px -18px rgba(47, 22, 63, 0.16);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f8f1ea;
+}
+::-webkit-scrollbar-thumb {
+  background: #c8afea;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8e63c9;
+}
+
+/* Invoice print styles */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
