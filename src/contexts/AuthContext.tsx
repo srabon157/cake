@@ -57,12 +57,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       throw new Error('Backend server is not running. Configure .env and start npm run server.');
     }
-    const data = await res.json().catch(() => null);
+    const contentType = res.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
     if (!res.ok) {
-      if (!data && res.status >= 500) {
-        throw new Error('Backend server is not running. Configure .env and start npm run server.');
+      if (!data) {
+        throw new Error(
+          'Backend API is not connected on this deployment. Deploy the Express server (e.g. Render) and set VITE_API_URL in Vercel.'
+        );
       }
-      throw new Error((data as { error?: string } | null)?.error || 'Invalid administrator credentials.');
+      throw new Error((data as { error?: string }).error || 'Invalid administrator credentials.');
+    }
+    if (!data || !(data as { token?: string }).token) {
+      throw new Error(
+        'Backend API is not connected on this deployment. Deploy the Express server (e.g. Render) and set VITE_API_URL in Vercel.'
+      );
     }
     localStorage.setItem(ADMIN_TOKEN_KEY, (data as { token: string }).token);
     setProfile((data as { user: Profile }).user);
