@@ -61,16 +61,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const data = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
     if (!res.ok) {
       if (!data) {
+        const raw = await res.text().catch(() => '');
         throw new Error(
-          'Backend API is not connected on this deployment. Deploy the Express server (e.g. Render) and set VITE_API_URL in Vercel.'
+          `API error (HTTP ${res.status}). ${raw.slice(0, 120) || 'No JSON response from server.'}`
         );
       }
       throw new Error((data as { error?: string }).error || 'Invalid administrator credentials.');
     }
     if (!data || !(data as { token?: string }).token) {
-      throw new Error(
-        'Backend API is not connected on this deployment. Deploy the Express server (e.g. Render) and set VITE_API_URL in Vercel.'
-      );
+      throw new Error(`Unexpected response from server (HTTP ${res.status}).`);
     }
     localStorage.setItem(ADMIN_TOKEN_KEY, (data as { token: string }).token);
     setProfile((data as { user: Profile }).user);
