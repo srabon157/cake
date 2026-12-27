@@ -4,7 +4,7 @@ import { useStore } from '@/contexts/StoreContext';
 export function BackendStatusBanner() {
   const { dbError } = useStore();
 
-  if (!dbError) return null;
+  if (!dbError || import.meta.env.PROD) return null;
 
   return (
     <div className="no-print border-b border-amber-200 bg-amber-50/90 px-4 py-2.5 text-xs text-amber-950">
