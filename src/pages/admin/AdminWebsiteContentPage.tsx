@@ -20,6 +20,13 @@ export function AdminWebsiteContentPage() {
     setForm((prev) => ({ ...prev, logo_url: url }));
   };
 
+  const handleHeroImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = await uploadImageToStorage('hero-assets', file);
+    setForm((prev) => ({ ...prev, hero_images: [url] }));
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -27,6 +34,7 @@ export function AdminWebsiteContentPage() {
     try {
       await updateWebsiteSettingsAdmin({
         logo_url: form.logo_url,
+        hero_images: form.hero_images,
         hero_title: form.hero_title,
         hero_subtitle: form.hero_subtitle,
         hero_cta_primary: form.hero_cta_primary,
@@ -65,16 +73,30 @@ export function AdminWebsiteContentPage() {
 
       <div className="editorial-card rounded-3xl p-6 bg-white space-y-4 text-xs">
         <h2 className="font-display text-2xl font-semibold text-plum-900">Brand &amp; Hero</h2>
-        <div className="flex items-center gap-4">
-          <img
-            src={form.logo_url}
-            alt="Logo"
-            className="h-16 w-16 rounded-full object-cover border border-lavender-200"
-          />
-          <label className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-lavender-300 px-4 py-2 font-semibold">
-            <Upload className="h-4 w-4" /> Upload New Logo
-            <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
-          </label>
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="flex items-center gap-4">
+            <img
+              src={form.logo_url}
+              alt="Logo"
+              className="h-16 w-16 rounded-full object-cover border border-lavender-200"
+            />
+            <label className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-lavender-300 px-4 py-2 font-semibold">
+              <Upload className="h-4 w-4" /> Upload New Logo
+              <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+            </label>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <img
+              src={form.hero_images?.[0] || '/images/hero-cake.jpg'}
+              alt="Hero Rotating Image"
+              className="h-16 w-16 rounded-full object-cover border border-lavender-200"
+            />
+            <label className="cursor-pointer inline-flex items-center gap-2 rounded-full border border-lavender-300 px-4 py-2 font-semibold">
+              <Upload className="h-4 w-4" /> Upload Hero Rotating Image
+              <input type="file" accept="image/*" onChange={handleHeroImageUpload} className="hidden" />
+            </label>
+          </div>
         </div>
 
         <div>
