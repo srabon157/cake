@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: crave-and-bake-api
+    env: node
+    buildCommand: npm install
+    startCommand: npm run server
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        value: busra
+      - key: ADMIN_PASSWORD
+        value: busra
+      - key: ADMIN_FULL_NAME
+        value: busra
