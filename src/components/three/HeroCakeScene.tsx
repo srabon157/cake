@@ -9,7 +9,10 @@ export function HeroCakeScene() {
       : '/images/hero-cake.jpg';
 
   return (
-    <div className="relative h-[420px] sm:h-[500px] lg:h-[560px] w-full flex items-center justify-center">
+    <div
+      className="relative h-[420px] sm:h-[500px] lg:h-[560px] w-full flex items-center justify-center"
+      style={{ perspective: 1400 }}
+    >
       {/* Subtle radial glow backdrop */}
       <div
         className="pointer-events-none absolute inset-0 rounded-full opacity-60 blur-3xl"
@@ -19,20 +22,26 @@ export function HeroCakeScene() {
         }}
       />
 
-      {/* Rotating hero cake showcase */}
+      {/* Smooth 3D Y-axis floating & tilting card showcase */}
       <motion.div
-        className="relative w-72 h-72 sm:w-88 sm:h-88 lg:w-[400px] lg:h-[400px] rounded-full p-2.5 bg-gradient-to-tr from-lavender-300/70 via-blush-200/70 to-cream-50 shadow-2xl"
-        style={{ perspective: 1200 }}
-        animate={{ y: [0, -10, 0] }}
-        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative w-[300px] h-[360px] sm:w-[340px] sm:h-[420px] lg:w-[380px] lg:h-[460px] rounded-[2rem] p-2 bg-gradient-to-tr from-lavender-300/60 via-white to-blush-200/60 shadow-[0_28px_60px_-15px_rgba(48,26,64,0.28)]"
+        style={{ transformStyle: 'preserve-3d' }}
+        animate={{
+          y: [0, -12, 0],
+          rotateY: [-14, 14, -14],
+          rotateX: [2, -2, 2],
+        }}
+        transition={{
+          duration: 7,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
       >
-        <div className="relative h-full w-full rounded-full overflow-hidden border-4 border-white/80 shadow-inner bg-cream-50">
-          <motion.img
+        <div className="relative h-full w-full rounded-[1.6rem] overflow-hidden border border-white/80 bg-cream-50">
+          <img
             src={heroImage}
             alt={settings.store_name || 'Crave & Bake signature cake'}
             className="h-full w-full object-cover"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
           />
         </div>
       </motion.div>
