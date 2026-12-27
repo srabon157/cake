@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import multer from 'multer';
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { v2 as cloudinary } from 'cloudinary';
 import {
   CategoryModel,
@@ -36,24 +39,33 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email?.trim() || !password) {
-      res.status(400).json({ error: 'Email and password are required.' });
+      res.status(400).json({ error: 'Username/Email and password are required.' });
       return;
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    let user = await UserModel.findOne({ email: normalizedEmail });
+    let user = await UserModel.findOne({
+      $or: [
+        { email: normalizedEmail },
+        { full_name: new RegExp(`^${normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+      ],
+    });
 
-    // Auto-bootstrap initial admin on first login if no admin exists yet and credentials match .env
+    // Auto-bootstrap initial admin on first login if credentials match default admin (busra / busra) or .env
     if (!user) {
       const adminCount = await UserModel.countDocuments({ role: 'admin' });
       const envEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
       const envPassword = process.env.ADMIN_PASSWORD || '';
-      if (adminCount === 0 && envEmail && envPassword && normalizedEmail === envEmail && password === envPassword) {
+      const isDefaultBusra = normalizedEmail === 'busra' && password === 'busra';
+      if (
+        isDefaultBusra ||
+        (adminCount === 0 && envEmail && envPassword && normalizedEmail === envEmail && password === envPassword)
+      ) {
         const hash = await bcrypt.hash(password, 10);
         user = await UserModel.create({
-          email: normalizedEmail,
+          email: isDefaultBusra ? 'busra' : normalizedEmail,
           password_hash: hash,
-          full_name: process.env.ADMIN_FULL_NAME || 'admin',
+          full_name: isDefaultBusra ? 'busra' : process.env.ADMIN_FULL_NAME || 'admin',
           role: 'admin',
         });
       }
@@ -126,24 +138,30 @@ router.post('/notifications/mark-read', async (req, res) => {
   res.json({ ok: true });
 });
 
-// Cloudinary Image Upload
+// Image Upload (Cloudinary if configured, otherwise local public/uploads)
 router.post('/upload', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
       res.status(400).json({ error: 'No image file provided.' });
       return;
     }
-    if (
-      !process.env.CLOUDINARY_CLOUD_NAME ||
-      !process.env.CLOUDINARY_API_KEY ||
-      !process.env.CLOUDINARY_API_SECRET
-    ) {
-      res.status(500).json({
-        error:
-          'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in .env.',
-      });
+
+    const hasCloudinary =
+      process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET;
+
+    if (!hasCloudinary) {
+      const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+      fs.mkdirSync(uploadsDir, { recursive: true });
+      const rawExt = path.extname(req.file.originalname || '').toLowerCase();
+      const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(rawExt) ? rawExt : '.jpg';
+      const filename = `cake-${Date.now()}-${randomUUID().slice(0, 8)}${safeExt}`;
+      fs.writeFileSync(path.join(uploadsDir, filename), req.file.buffer);
+      res.json({ url: `/uploads/${filename}` });
       return;
     }
+
     configureCloudinary();
 
     const result = await new Promise<{ secure_url: string }>((resolve, reject) => {

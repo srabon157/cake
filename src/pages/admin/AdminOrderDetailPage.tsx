@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Download, Printer, Save, Trash2, X } from 'lucide-react';
-import { downloadOrderInvoicePdf, formatBDT, ORDER_STATUS_META } from '@/lib/format';
+import { ArrowLeft, Check, Download, MessageCircle, Phone, Printer, Save, Trash2, X } from 'lucide-react';
+import { buildWhatsAppUrl, downloadOrderInvoicePdf, formatBDT, ORDER_STATUS_META } from '@/lib/format';
 import { deleteOrderAdmin, fetchOrderByIdAdmin, updateOrderAdmin } from '@/services/api';
 import type { Order, OrderStatus, PaymentStatus } from '@/types/database';
 
@@ -145,7 +145,26 @@ export function AdminOrderDetailPage() {
               Customer Contact
             </p>
             <p>Phone: {order.customer_phone}</p>
-            <p>WhatsApp: {order.customer_whatsapp}</p>
+            <p>WhatsApp: {order.customer_whatsapp || order.customer_phone}</p>
+            <div className="flex flex-wrap gap-2 py-1.5 no-print">
+              <a
+                href={`tel:${order.customer_phone.replace(/[^\d+]/g, '')}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+              >
+                <Phone className="h-3.5 w-3.5" /> Direct Call
+              </a>
+              <a
+                href={buildWhatsAppUrl(
+                  order.customer_whatsapp || order.customer_phone,
+                  `Hello ${order.customer_name}, regarding your Crave & Bake order ${order.order_number}.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 py-1.5 text-xs font-semibold text-white hover:brightness-95"
+              >
+                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp Message
+              </a>
+            </div>
             <p>Area: {order.delivery_area}, {order.delivery_city}</p>
             <p>Address: {order.delivery_address}</p>
           </div>

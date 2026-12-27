@@ -53,13 +53,13 @@ export function AdminLoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-plum-900 mb-1">Admin Email</label>
+            <label className="block text-xs font-semibold text-plum-900 mb-1">Admin Username / Email</label>
             <input
-              type="email"
+              type="text"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@craveandbake.com"
+              placeholder="busra"
               className="w-full rounded-xl border border-lavender-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none"
             />
           </div>

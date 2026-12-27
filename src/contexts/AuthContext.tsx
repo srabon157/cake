@@ -47,14 +47,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signInAsAdmin = useCallback(async (email: string, password: string) => {
-    const res = await fetch(`${API_BASE}/api/admin/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.trim(), password }),
-    });
-    const data = await res.json().catch(() => ({}));
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+    } catch {
+      throw new Error('Backend server is not running. Configure .env and start npm run server.');
+    }
+    const data = await res.json().catch(() => null);
     if (!res.ok) {
-      throw new Error((data as { error?: string }).error || 'Invalid administrator credentials.');
+      if (!data && res.status >= 500) {
+        throw new Error('Backend server is not running. Configure .env and start npm run server.');
+      }
+      throw new Error((data as { error?: string } | null)?.error || 'Invalid administrator credentials.');
     }
     localStorage.setItem(ADMIN_TOKEN_KEY, (data as { token: string }).token);
     setProfile((data as { user: Profile }).user);

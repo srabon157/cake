@@ -78,14 +78,29 @@ export function AdminProductsPage() {
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !editing) return;
+    const files = Array.from(e.target.files || []);
+    if (!files.length || !editing) return;
     setUploading(true);
     try {
-      const url = await uploadImageToStorage('product-images', file);
-      setEditing({ ...editing, images: [...editing.images, url] });
+      const remaining = Math.max(0, 6 - editing.images.length);
+      const selected = files.slice(0, remaining);
+      if (selected.length === 0) {
+        window.alert('Maximum 6 images allowed per cake.');
+        return;
+      }
+      const uploadedUrls: string[] = [];
+      for (const file of selected) {
+        const url = await uploadImageToStorage('product-images', file);
+        uploadedUrls.push(url);
+      }
+      setEditing((prev) =>
+        prev ? { ...prev, images: [...prev.images, ...uploadedUrls] } : prev
+      );
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Image upload failed. Please try again.');
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -276,7 +291,9 @@ export function AdminProductsPage() {
 
           {/* Images */}
           <div className="space-y-2 text-xs">
-            <label className="block font-semibold">Product Images</label>
+            <label className="block font-semibold">
+              Product Images ({editing.images.length}/6) — Upload up to 6 photos for the cake preview gallery
+            </label>
             <div className="flex flex-wrap items-center gap-3">
               {editing.images.map((url, idx) => (
                 <div key={idx} className="relative h-20 w-20 rounded-xl overflow-hidden border">
@@ -295,16 +312,19 @@ export function AdminProductsPage() {
                   </button>
                 </div>
               ))}
-              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-dashed border-lavender-300 px-4 py-3 font-semibold text-plum-900 hover:bg-lavender-50">
-                <Upload className="h-4 w-4" />
-                {uploading ? 'Uploading...' : 'Upload Image'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                />
-              </label>
+              {editing.images.length < 6 && (
+                <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-dashed border-lavender-300 px-4 py-3 font-semibold text-plum-900 hover:bg-lavender-50">
+                  <Upload className="h-4 w-4" />
+                  {uploading ? 'Uploading...' : 'Upload Image(s)'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                </label>
+              )}
             </div>
           </div>
 

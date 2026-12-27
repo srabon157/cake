@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Eye, FileSpreadsheet, Search, Trash2 } from 'lucide-react';
+import { Check, Download, Eye, FileSpreadsheet, MessageCircle, Phone, Search, Trash2 } from 'lucide-react';
 import {
+  buildWhatsAppUrl,
   downloadOrderInvoicePdf,
   exportToCsv,
   formatBDT,
@@ -172,6 +173,27 @@ export function AdminOrdersPage() {
                     <td className="px-4 py-3.5">
                       <p className="font-semibold text-plum-900">{order.customer_name}</p>
                       <p className="text-plum-800/70">{order.customer_phone}</p>
+                      <div className="mt-1.5 flex items-center gap-1.5">
+                        <a
+                          href={`tel:${order.customer_phone.replace(/[^\d+]/g, '')}`}
+                          className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-semibold text-blue-700 hover:bg-blue-100"
+                          title={`Call ${order.customer_phone}`}
+                        >
+                          <Phone className="h-2.5 w-2.5" /> Call
+                        </a>
+                        <a
+                          href={buildWhatsAppUrl(
+                            order.customer_whatsapp || order.customer_phone,
+                            `Hello ${order.customer_name}, regarding your Crave & Bake order ${order.order_number}.`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                          title={`WhatsApp ${order.customer_whatsapp || order.customer_phone}`}
+                        >
+                          <MessageCircle className="h-2.5 w-2.5" /> WhatsApp
+                        </a>
+                      </div>
                     </td>
                     <td className="px-4 py-3.5">
                       {(order.order_items || []).map((i) => (
@@ -205,6 +227,16 @@ export function AdminOrdersPage() {
                       </select>
                     </td>
                     <td className="px-4 py-3.5 text-right space-x-2 whitespace-nowrap">
+                      {order.status !== 'confirmed' && order.status !== 'delivered' && order.status !== 'cancelled' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleStatusChange(order.id, 'confirmed')}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                          title="Confirm Order"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Confirm
+                        </button>
+                      )}
                       <Link
                         to={`/admin/orders/${order.id}`}
                         className="inline-flex items-center gap-1 rounded-lg bg-lavender-100 px-2.5 py-1.5 font-semibold text-plum-900 hover:bg-lavender-200"
