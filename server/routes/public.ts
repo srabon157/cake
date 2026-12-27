@@ -383,10 +383,13 @@ router.post('/orders', async (req, res) => {
       order_items: orderItems,
     });
 
+    const itemSummary = orderItems
+      .map((i) => `${i.cake_name} (${i.cake_size || 'Standard'}) × ${i.quantity}`)
+      .join(', ');
     const notification = await NotificationModel.create({
       type: 'new_order',
       title: `New Order ${orderNumber}`,
-      message: `${customer_name.trim()} placed a ৳${totalAmount} order for ${area.name} (${delivery_date}).`,
+      message: `${customer_name.trim()} ordered: ${itemSummary} — ৳${totalAmount} (${area.name}, ${delivery_date}).`,
       order_id: order._id,
       is_read: false,
     });

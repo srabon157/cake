@@ -148,7 +148,7 @@ export function CheckoutPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g., Nusrat Jahan"
+                placeholder=""
                 className="w-full rounded-xl border border-lavender-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none"
               />
             </div>
@@ -162,7 +162,7 @@ export function CheckoutPage() {
                 required
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                placeholder="01XXXXXXXXX"
+                placeholder=""
                 className="w-full rounded-xl border border-lavender-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none"
               />
             </div>
@@ -176,7 +176,7 @@ export function CheckoutPage() {
                 required
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="01XXXXXXXXX"
+                placeholder=""
                 className="w-full rounded-xl border border-lavender-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none"
               />
             </div>
@@ -218,7 +218,7 @@ export function CheckoutPage() {
                 rows={2}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="House, Road, Block/Sector, Flat number, Landmark..."
+                placeholder=""
                 className="w-full rounded-xl border border-lavender-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none"
               />
             </div>
@@ -263,7 +263,7 @@ export function CheckoutPage() {
                 rows={2}
                 value={orderNotes}
                 onChange={(e) => setOrderNotes(e.target.value)}
-                placeholder="Gate instructions, surprise delivery note..."
+                placeholder=""
                 className="w-full rounded-xl border border-lavender-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none"
               />
             </div>
@@ -302,7 +302,7 @@ export function CheckoutPage() {
                   type="text"
                   value={paymentRef}
                   onChange={(e) => setPaymentRef(e.target.value)}
-                  placeholder="Enter TrxID or sender digits if paid"
+                  placeholder=""
                   className="w-full rounded-xl border border-lavender-200 bg-white px-3.5 py-2 text-sm focus:outline-none"
                 />
               </div>
